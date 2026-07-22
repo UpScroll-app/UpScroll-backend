@@ -6,6 +6,7 @@ import com.brainrot.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -18,6 +19,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.Optional;
 
 @Service
+
 public class LlmScoringService {
 
     private static final Logger logger = LoggerFactory.getLogger(LlmScoringService.class);

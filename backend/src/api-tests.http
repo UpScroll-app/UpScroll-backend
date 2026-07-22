@@ -1,0 +1,38 @@
+### 1. Test User Registration
+POST http://localhost:8081/api/users/register
+Content-Type: application/json
+
+
+
+{
+"email": "tusharikas25aug@gmail.com",
+"username": "Tusharika_07",
+"password": "Tusharika@123"
+}
+
+
+
+### 2. Test User Otp
+POST http://localhost:8081/api/users/verifyOtp
+Content-Type: application/json
+
+{
+  "email": "tusharikas25aug@gmail.com",
+  "otp": "122445"
+}
+###3. test resend otp
+POST http://localhost:8081/api/users/resendOtp
+Content-Type: application/json
+
+{
+  "email": "tusharikas25aug@gmail.com"
+}
+
+### 4. Test User Login
+POST http://localhost:8081/api/users/login
+Content-Type: application/json
+
+{
+  "email": "tusharikas25aug@gmail.com",
+  "password": "Tusharika@123"
+}

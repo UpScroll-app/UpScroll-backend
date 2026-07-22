@@ -3,21 +3,32 @@ package com.brainrot.backend.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.sql.Time;
+import java.time.LocalDateTime;
+import java.util.Date;
+
 @Entity
-@Table(name = "app_user")
+@Table(name = "app_users")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(nullable = false, unique = true)
     private String email;
-    @Column(nullable = true)
+    @Column(nullable = false, unique = true)
     private String username;
     @JsonIgnore
     @Column(nullable = false)
     private String passwordHash;
     @Column(nullable = false)
     private int totalAuraPoints = 0;
+    @Column(name = "otp", length = 6)
+    private String otp;
+    private boolean isVerified;
+    private LocalDateTime lastOtpSentAt;
+    private int otpAttempts;
+    private String resetToken;
+    private LocalDateTime resetTokenExpiresAt;
 
     // @ElementCollection
     // private Map<String, GameResult> completedGames = new HashMap<>();
@@ -57,6 +68,49 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public String getOtp(){
+        return otp;
+    }
+    public void setOtp(String otp){
+        this.otp = otp;
+    }
+    public boolean isVerified(){
+        return isVerified;
+    }
+
+    public void setVerified(boolean verified) {
+        this.isVerified = verified;
+    }
+
+    public LocalDateTime getLastOtpSentAt(){
+        return lastOtpSentAt;
+    }
+
+    public void setLastOtpSentAt(LocalDateTime lastOtpSentAt) {
+        this.lastOtpSentAt = lastOtpSentAt;
+    }
+    public String getResetToken(){
+        return resetToken;
+    }
+    public void setResetToken(String resetToken){
+        this.resetToken = resetToken;
+    }
+
+    public LocalDateTime getResetTokenExpiresAt() {
+        return resetTokenExpiresAt;
+    }
+
+    public void setResetTokenExpiresAt(LocalDateTime resetTokenExpiresAt) {
+        this.resetTokenExpiresAt = resetTokenExpiresAt;
+    }
+    public int getOtpAttempts(){
+        return otpAttempts;
+    }
+
+    public void setOtpAttempts(int otpAttempts) {
+        this.otpAttempts = otpAttempts;
     }
 
     public int getAuraPoints() {
