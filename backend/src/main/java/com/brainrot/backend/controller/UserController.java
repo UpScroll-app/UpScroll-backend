@@ -74,8 +74,8 @@ public class UserController {
             boolean isVerified = userService.verifyUserOtp(email, otp);
             if (isVerified) {
                 String token = jwtUtil.generateToken(email);
-                return ResponseEntity.ok().header("Authorization", "Bearer " + token).body("user verified successfully");}
-             else {
+                return ResponseEntity.ok().header("Authorization", "Bearer " + token).body(Map.of("message","User Verified Successfully","token",token));
+            } else {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid OTP");
             }}catch(RuntimeException e){
                 return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(e.getMessage());
