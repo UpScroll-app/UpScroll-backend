@@ -18,9 +18,22 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
         http.csrf(AbstractHttpConfigurer::disable)
+        .cors(cors -> {})
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth ->auth.requestMatchers("/api/users/register","/api/users/login","/api/users/verifyOtp",
-                        "/api/users/resendOtp").permitAll().anyRequest().authenticated())
+                .authorizeHttpRequests(auth ->auth
+                    .requestMatchers(
+                        "/api/users/register",
+                        "/api/users/login",
+                        "/api/users/verifyOtp",
+                        "/api/users/resendOtp",
+                        "/api/facts/**",
+                        "/api/games/**",
+                        "/api/captions/**"
+                    )
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated()
+                )
                  .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
