@@ -29,6 +29,11 @@ public class User {
     private int otpAttempts;
     private String resetToken;
     private LocalDateTime resetTokenExpiresAt;
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
+    @Column(name = "joined_at", nullable = false)
+    private LocalDateTime joinedAt = LocalDateTime.now();
+
 
     // @ElementCollection
     // private Map<String, GameResult> completedGames = new HashMap<>();
@@ -111,6 +116,15 @@ public class User {
 
     public void setOtpAttempts(int otpAttempts) {
         this.otpAttempts = otpAttempts;
+    }
+    public String getAvatarUrl(){
+        return avatarUrl;
+    }
+    public void setAvatarUrl(String avatarUrl){
+        this.avatarUrl = avatarUrl;
+    }
+   public LocalDateTime getJoinedAt() {
+        return joinedAt;
     }
 
     public int getAuraPoints() {

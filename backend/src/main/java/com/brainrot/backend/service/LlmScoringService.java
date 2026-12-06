@@ -2,6 +2,8 @@ package com.brainrot.backend.service;
 
 import com.brainrot.backend.dto.CaptionResponseDto;
 import com.brainrot.backend.model.User;
+import com.brainrot.backend.model.UserActivity;
+import com.brainrot.backend.repository.UserActivityRepository;
 import com.brainrot.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +27,7 @@ public class LlmScoringService {
     private static final Logger logger = LoggerFactory.getLogger(LlmScoringService.class);
     private final RestTemplate restTemplate = new RestTemplate();
     private final UserRepository userRepository;
+    private final UserActivityRepository userActivityRepository;
 
     @Value("${gemini.api.key}")
     private String apiKey;
@@ -32,8 +35,9 @@ public class LlmScoringService {
     @Value("${gemini.api.url}")
     private String apiUrl;
 
-    public LlmScoringService(UserRepository userRepository) {
+    public LlmScoringService(UserRepository userRepository, UserActivityRepository userActivityRepository) {
         this.userRepository = userRepository;
+        this.userActivityRepository = userActivityRepository;
     }
 
     public CaptionResponseDto gradeCaption(String email, String category, String imageUrl, String caption) {
@@ -136,6 +140,11 @@ public class LlmScoringService {
             User user = existingUserOpt.get();
             user.addAuraPoints(aiFeedback.getAuraGained());
             userRepository.save(user);
+            if (!safeCategory.equalsIgnoreCase("Explicit Content")) {
+                String gameType = safeCategory.equalsIgnoreCase("Spiritual Path") ? "MEDITATION" : "CAPTION_GAME";
+                UserActivity activity = new UserActivity(user, gameType, aiFeedback.getAuraGained());
+                userActivityRepository.save(activity);
+            }
             aiFeedback.setTotalAuraPoints(user.getAuraPoints());
             logger.info("Saved new score for [{}]. Total Aura: {}", safeEmail, user.getAuraPoints());
         } else {

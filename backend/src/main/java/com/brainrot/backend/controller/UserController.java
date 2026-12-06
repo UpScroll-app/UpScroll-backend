@@ -1,8 +1,6 @@
 package com.brainrot.backend.controller;
 
-import com.brainrot.backend.dto.LoginRequestDto;
-import com.brainrot.backend.dto.RegisterRequestDto;
-import com.brainrot.backend.dto.UserProfileDto;
+import com.brainrot.backend.dto.*;
 import com.brainrot.backend.model.User;
 import com.brainrot.backend.service.UserService;
 import com.brainrot.backend.util.JwtUtil;
@@ -10,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -98,6 +97,28 @@ public class UserController {
                 }
             } catch (RuntimeException e) {
                 return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(e.getMessage());
+            }
+        }
+        @GetMapping("/profile")
+        public ResponseEntity<?> getProfile(Authentication authentication){
+            try{
+                String email = authentication.getName();
+                User user = userService.getUserByEmail(email);
+                ProfileResponseDto profile = new ProfileResponseDto(user.getUsername(), user.getEmail(),user.getAvatarUrl(),user.getJoinedAt());
+                return ResponseEntity.ok().body(profile);
+            } catch (IllegalArgumentException e) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            }
+        }
+        @PutMapping("/profile")
+        public ResponseEntity<?> updateProfile(Authentication authentication , @RequestBody UpdateProfileRequestDto requestDto){
+            try{
+                String email = authentication.getName();
+                User updatedUser = userService.updateProfile(email, requestDto.getUsername(), requestDto.getAvatarUrl());
+                ProfileResponseDto profile = new ProfileResponseDto(updatedUser.getUsername(), updatedUser.getEmail(),updatedUser.getAvatarUrl(),updatedUser.getJoinedAt());
+                return ResponseEntity.ok().body(profile);
+            } catch (IllegalArgumentException e) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
             }
         }
     }

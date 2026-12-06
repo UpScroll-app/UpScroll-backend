@@ -156,5 +156,31 @@ public class UserService {
         emailService.sendOtpEmail(safeEmail, newOtp);
         return true;
     }
+    public User getUserByEmail(String email){
+        if(email==null){
+            logger.error("Email cannot be null");
+            throw new IllegalArgumentException("Email cannot be null");
+        }
+        String safeEmail = email.toLowerCase().trim();
+        User user = userRepository.findByEmail(safeEmail).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        return user;
+    }
+    public User updateProfile(String email, String newUsername,String newAvatarUrl){
+        User user = getUserByEmail(email);
+        if(newUsername!=null && !newUsername.isBlank()){
+            String safeUsername = newUsername.trim();
+            Optional<User> existingUsernameUser = userRepository.findByUsername(safeUsername);
+            if(existingUsernameUser.isPresent() && !existingUsernameUser.get().getEmail().equals(user.getEmail())){
+                logger.warn("Profile update blocked Username [{}] is already taken", safeUsername);
+                throw new IllegalArgumentException("username already taken");
+            }
+            user.setUsername(safeUsername);
+        }
+        if(newAvatarUrl!=null && !newAvatarUrl.isBlank()) {
+            user.setAvatarUrl(newAvatarUrl.trim());
+        }
+
+        return userRepository.save(user);
+    }
 }
 

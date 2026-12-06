@@ -2,6 +2,8 @@ package com.brainrot.backend.service;
 
 import com.brainrot.backend.dto.WordSearchResponseDto;
 import com.brainrot.backend.model.User;
+import com.brainrot.backend.model.UserActivity;
+import com.brainrot.backend.repository.UserActivityRepository;
 import com.brainrot.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +19,7 @@ public class WordSearchService {
 
     private static final Logger logger = LoggerFactory.getLogger(WordSearchService.class);
     private final UserRepository userRepository;
+    private final UserActivityRepository userActivityRepository;
     private final List<String> auraDictionary = List.of(
             "SKIBIDI", "SIGMA", "RIZZ", "GRINDSET", "DOOMSCROLL",
             "BASED", "GHOSTED", "SUS", "DELULU", "MEWING",
@@ -31,8 +34,9 @@ public class WordSearchService {
             "MERGE","CACHE","REACT","SPRING","FRONTEND","GIGACHAD"
     );
 
-    public WordSearchService(UserRepository userRepository) {
+    public WordSearchService(UserRepository userRepository, UserActivityRepository userActivityRepository) {
         this.userRepository = userRepository;
+        this.userActivityRepository = userActivityRepository;
     }
 
     public WordSearchResponseDto processWordSearch(String email, int wordsFound, int gameAttempts) {
@@ -70,6 +74,8 @@ public class WordSearchService {
         User user = existingUserOpt.get();
         user.addAuraPoints(earnedPoints);
         userRepository.save(user);
+        UserActivity activity = new UserActivity(user, "WORD_SEARCH", earnedPoints);
+        userActivityRepository.save(activity);
         logger.info("Saved Word Search score! Awarded {} points. Total Aura: {}", earnedPoints, user.getAuraPoints());
 
         return new WordSearchResponseDto(earnedPoints, user.getAuraPoints());
